@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bravo — Yanğın Servis</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<style>
+:root{
+  --ink:#0d1a12;--ink2:#2d4035;--muted:#6b7f72;--line:#d4e4da;
+  --bg:#f0f5f2;--card:#fff;--g:#187035;--g2:#0f5226;--g3:#e2f2e8;
+  --red:#c0392b;--red2:#fdf0ef;--r:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* LOGIN SCREEN */
+.login-screen{
+  display:none;position:fixed;inset:0;background:var(--ink);
+  z-index:9999;align-items:center;justify-content:center;
+}
+.login-screen.show{display:flex;}
+.login-box{
+  background:#fff;border-radius:12px;padding:36px 32px;
+  width:100%;max-width:360px;text-align:center;
+}
+.login-logo{
+  background:var(--g);color:#fff;font-weight:900;font-size:.9rem;
+  letter-spacing:3px;padding:8px 18px;border-radius:5px;
+  display:inline-block;margin-bottom:20px;
+}
+.login-title{font-size:1.1rem;font-weight:800;color:var(--ink);margin-bottom:6px;}
+.login-sub{font-size:.78rem;color:var(--muted);margin-bottom:24px;}
+.login-box input{
+  width:100%;background:var(--bg);border:1.5px solid var(--line);
+  border-radius:7px;padding:12px 14px;font-family:inherit;
+  font-size:.95rem;color:var(--ink);outline:none;margin-bottom:12px;
+  text-align:center;letter-spacing:2px;
+}
+.login-box input:focus{border-color:var(--g);}
+.login-btn{
+  width:100%;padding:13px;background:var(--g);color:#fff;
+  font-weight:700;font-size:.88rem;border:none;border-radius:7px;
+  cursor:pointer;text-transform:uppercase;letter-spacing:1px;
+}
+.login-btn:hover{background:var(--g2);}
+.login-err{color:var(--red);font-size:.78rem;margin-top:10px;display:none;}
+
+/* HEADER */
+header{
+  background:var(--ink);padding:0 22px;height:66px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;border-bottom:3px solid var(--g);
+}
+.hd-left{display:flex;align-items:center;gap:14px;}
+.hd-logo{background:var(--g);color:#fff;font-weight:900;font-size:.75rem;letter-spacing:3px;padding:7px 14px;border-radius:4px;}
+.hd-title{color:#fff;font-size:.9rem;font-weight:700;}
+.hd-sub{color:rgba(255,255,255,.4);font-size:.65rem;margin-top:1px;}
+.hd-right{display:flex;align-items:center;gap:10px;}
+.mode-tag{font-size:.65rem;font-weight:700;padding:5px 12px;border-radius:3px;background:var(--g);color:#fff;letter-spacing:1px;text-transform:uppercase;}
+.btn-logout{font-size:.65rem;font-weight:700;padding:5px 10px;border-radius:3px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.2);cursor:pointer;display:none;}
+.btn-logout:hover{background:rgba(255,255,255,.2);}
+
+.view-notice{background:var(--g2);color:#fff;padding:9px 24px;font-size:.78rem;text-align:center;font-weight:500;display:none;}
+
+/* TABS */
+.tabs{display:flex;gap:0;background:var(--card);border-bottom:2px solid var(--line);position:sticky;top:66px;z-index:99;}
+.tab-btn{
+  flex:1;padding:13px;background:none;border:none;
+  font-family:inherit;font-size:.78rem;font-weight:600;
+  color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;
+  margin-bottom:-2px;transition:all .15s;text-transform:uppercase;letter-spacing:.5px;
+}
+.tab-btn.active{color:var(--g);border-bottom-color:var(--g);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+main{max-width:860px;margin:0 auto;padding:24px 18px 90px;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:22px;}
+.stat{padding:16px 10px;text-align:center;border-right:1px solid var(--line);}
+.stat:last-child{border-right:none;}
+.stat-num{font-size:1.55rem;font-weight:800;color:var(--ink);letter-spacing:-.5px;}
+.stat-num.red{color:var(--red);}
+.stat-lbl{font-size:.6rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+
+/* FORM PANEL */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:22px;}
+.panel-head{background:var(--ink);border-bottom:2px solid var(--g);padding:13px 20px;font-size:.72rem;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:1.2px;border-radius:var(--r) var(--r) 0 0;}
+.panel-body{padding:20px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.form-grid .full{grid-column:1/-1;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:.67rem;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;}
+.field input,.field textarea,.field select{
+  background:var(--bg);border:1px solid var(--line);border-radius:6px;
+  padding:10px 12px;color:var(--ink);font-family:inherit;font-size:.88rem;
+  outline:none;transition:border .15s,background .15s;
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--g);background:#fff;}
+.field textarea{resize:vertical;min-height:80px;line-height:1.55;}
+.xeta-row{display:flex;gap:8px;}
+.xeta-btn{flex:1;padding:10px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .15s;}
+.xeta-btn.yes{background:var(--red);border-color:var(--red);color:#fff;}
+.xeta-btn.no{background:var(--g);border-color:var(--g);color:#fff;}
+.photo-drop{border:1.5px dashed var(--line);border-radius:6px;padding:14px;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg);}
+.photo-drop:hover{border-color:var(--g);background:var(--g3);}
+.photo-drop input[type=file]{display:none;}
+.photo-drop-icon{font-size:1.3rem;opacity:.6;}
+.photo-drop p{font-size:.73rem;color:var(--muted);margin-top:3px;}
+.photo-previews{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;}
+.photo-thumb{position:relative;}
+.photo-thumb img{width:66px;height:66px;object-fit:cover;border-radius:5px;border:1px solid var(--line);display:block;}
+.photo-thumb button{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;border:2px solid #fff;border-radius:50%;width:17px;height:17px;font-size:.58rem;cursor:pointer;}
+.btn-submit{width:100%;padding:12px;background:var(--g);color:#fff;font-weight:700;font-size:.82rem;border:none;border-radius:6px;cursor:pointer;transition:background .15s;text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+.btn-submit:hover{background:var(--g2);}
+.btn-submit:disabled{opacity:.5;cursor:not-allowed;}
+
+/* FILTERS */
+.filters{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.fi{display:flex;align-items:center;gap:6px;flex:1;min-width:130px;position:relative;}
+.fi input,.fi select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-family:inherit;font-size:.81rem;color:var(--ink);outline:none;}
+.fi input:focus,.fi select:focus{border-color:var(--g);}
+.fi-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);opacity:.4;font-size:.78rem;pointer-events:none;}
+.fi.has-icon input{padding-left:26px;}
+.btn-clear{padding:8px 14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-family:inherit;font-size:.76rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;}
+.btn-clear:hover{border-color:var(--g);color:var(--g);}
+
+.section-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.section-label{font-size:.65rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;}
+.result-count{font-size:.7rem;color:var(--muted);}
+
+/* ENTRY CARDS */
+.entry-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden;transition:box-shadow .15s;}
+.entry-card:hover{box-shadow:0 4px 16px rgba(15,82,38,.08);}
+.entry-card.has-error{border-left:4px solid var(--red);}
+.entry-card:not(.has-error){border-left:4px solid var(--g);}
+.entry-top{padding:13px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);}
+.entry-left{display:flex;align-items:flex-start;gap:11px;}
+.entry-icon{width:36px;height:36px;border-radius:7px;background:var(--g3);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.entry-store{font-size:1rem;font-weight:900;color:var(--ink);text-transform:uppercase;letter-spacing:.5px;}
+.entry-meta{display:flex;align-items:center;gap:7px;margin-top:3px;flex-wrap:wrap;}
+.entry-date{font-size:.68rem;color:var(--muted);font-weight:500;}
+.entry-tech{font-size:.68rem;color:var(--g2);font-weight:700;background:var(--g3);padding:2px 8px;border-radius:20px;}
+.entry-actions{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.btn-del{background:none;border:1px solid transparent;cursor:pointer;color:var(--muted);width:28px;height:28px;border-radius:5px;transition:all .15s;display:flex;align-items:center;justify-content:center;font-size:.82rem;}
+.btn-del:hover{color:var(--red);border-color:var(--red);background:var(--red2);}
+.btn-edit{background:none;border:1px solid transparent;cursor:pointer;color:var(--muted);width:28px;height:28px;border-radius:5px;transition:all .15s;display:flex;align-items:center;justify-content:center;font-size:.82rem;}
+.btn-edit:hover{color:var(--g);border-color:var(--g);background:var(--g3);}
+.btn-like{display:flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-family:inherit;font-size:.7rem;font-weight:700;color:var(--muted);cursor:pointer;transition:all .15s;}
+.btn-like:hover{border-color:var(--g);color:var(--g);}
+.btn-like.liked{background:var(--g3);border-color:var(--g);color:var(--g2);}
+.entry-body{padding:12px 16px;}
+.entry-work{font-size:.83rem;line-height:1.65;color:var(--ink2);white-space:pre-wrap;}
+.entry-photos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.entry-photos img{width:74px;height:74px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:pointer;transition:opacity .15s;}
+.entry-photos img:hover{opacity:.8;}
+.entry-footer{padding:9px 16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);background:var(--bg);}
+.status-pill{font-size:.62rem;font-weight:700;padding:4px 11px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px;}
+.status-error{background:var(--red2);color:var(--red);border:1px solid #f4c9c6;}
+.status-ok{background:var(--g3);color:var(--g2);border:1px solid #b8ddc3;}
+
+/* REPORT TAB */
+.report-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:18px;}
+.report-title{font-size:.75rem;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;}
+.report-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:.85rem;}
+.report-row:last-child{border-bottom:none;}
+.report-key{color:var(--muted);font-weight:500;}
+.report-val{font-weight:700;color:var(--ink);}
+.report-val.red{color:var(--red);}
+.report-val.green{color:var(--g);}
+.btn-export{width:100%;padding:12px;background:var(--ink);color:#fff;font-weight:700;font-size:.82rem;border:none;border-radius:6px;cursor:pointer;text-transform:uppercase;letter-spacing:1px;margin-top:14px;}
+.btn-export:hover{background:var(--g2);}
+.month-select-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.month-select-row select,.month-select-row input{flex:1;min-width:120px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-family:inherit;font-size:.85rem;color:var(--ink);outline:none;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(13,26,18,.6);z-index:9998;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:10px;width:100%;max-width:520px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+.modal-head{background:var(--ink);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--g);}
+.modal-head h3{color:#fff;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.modal-close{background:none;border:none;color:rgba(255,255,255,.6);font-size:1.2rem;cursor:pointer;}
+.modal-body{padding:20px;}
+.modal-footer{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;}
+.btn-cancel{padding:10px 18px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-family:inherit;font-size:.82rem;font-weight:600;color:var(--muted);cursor:pointer;}
+.btn-save{padding:10px 20px;background:var(--g);color:#fff;border:none;border-radius:6px;font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer;}
+.btn-save:hover{background:var(--g2);}
+
+.empty{text-align:center;padding:50px 20px;color:var(--muted);}
+.empty-icon{font-size:2.2rem;margin-bottom:10px;opacity:.4;}
+.loading{text-align:center;padding:32px;color:var(--muted);font-size:.85rem;}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:6px;font-size:.82rem;font-weight:600;z-index:9999;display:none;box-shadow:0 6px 24px rgba(0,0,0,.2);border-left:3px solid var(--g);white-space:nowrap;}
+.lightbox{display:none;position:fixed;inset:0;background:rgba(13,26,18,.93);z-index:9997;align-items:center;justify-content:center;}
+.lightbox.open{display:flex;}
+.lightbox img{max-width:94vw;max-height:88vh;border-radius:6px;}
+.lb-close{position:absolute;top:18px;right:22px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:4px;width:38px;height:38px;font-size:1.4rem;cursor:pointer;}
+.site-footer{text-align:center;padding:24px 20px 10px;color:var(--muted);font-size:.7rem;border-top:1px solid var(--line);margin-top:12px;}
+.site-footer strong{color:var(--g2);}
+
+body.view-mode .panel{display:none;}
+body.view-mode .btn-del{display:none;}
+body.view-mode .btn-edit{display:none;}
+body.view-mode .view-notice{display:block;}
+body:not(.view-mode) .btn-like{display:none;}
+body.view-mode .tabs{display:none;}
+
+@media(max-width:580px){
+  .form-grid{grid-template-columns:1fr;}
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .stat:nth-child(2){border-right:none;}
+  .stat:nth-child(3){border-top:1px solid var(--line);}
+  .stat:nth-child(4){border-top:1px solid var(--line);border-right:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">BRAVO</div>
+    <div class="login-title">Müdür Girişi</div>
+    <div class="login-sub">Yanğın Servis Jurnalı</div>
+    <input type="password" id="loginPass" placeholder="Parol daxil edin" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Daxil Ol</button>
+    <div class="login-err" id="loginErr">Parol yanlışdır!</div>
+  </div>
+</div>
+
+<header>
+  <div class="hd-left">
+    <div class="hd-logo">BRAVO</div>
+    <div>
+      <div class="hd-title">Yanğın Servis Jurnalı</div>
+      <div class="hd-sub">Hazırladı: Nəbi &nbsp;·&nbsp; Fire Group</div>
+    </div>
+  </div>
+  <div class="hd-right">
+    <button class="btn-logout" id="btnLogout" onclick="doLogout()">Çıxış</button>
+    <div class="mode-tag" id="modeBadge">İşçi</div>
+  </div>
+</header>
+
+<div class="view-notice">👁 Baxış rejimi — yalnız oxumaq mümkündür</div>
+
+<div class="tabs" id="tabBar" style="display:none">
+  <button class="tab-btn active" onclick="switchTab('list')">📋 Qeydlər</button>
+  <button class="tab-btn" onclick="switchTab('report')">📊 Hesabat</button>
+  <button class="tab-btn" onclick="switchTab('history')">🔍 Tarixçə</button>
+  <button class="tab-btn" onclick="switchTab('stats')">📈 Statistika</button>
+  <button class="tab-btn" onclick="switchTab('plan')">🗓 İş Planı</button>
+  <button class="tab-btn" onclick="switchTab('qr')">📸 QR Kod</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="lightbox" id="lightbox" onclick="closeLb()">
+  <button class="lb-close">✕</button>
+  <img id="lbImg" src="" alt="">
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>✏️ Qeydi Redaktə Et</h3>
+      <button class="modal-close" onclick="closeEdit()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field"><label>Mağaza adı</label><input type="text" id="eStore"></div>
+        <div class="field"><label>Tarix / Saat</label><input type="datetime-local" id="eDt"></div>
+        <div class="field"><label>Texnik</label>
+          <select id="eTech">
+            <option value="">— Seç —</option>
+            <option value="Nəbi">Nəbi</option>
+            <option value="Şahin">Şahin</option>
+          </select>
+        </div>
+        <div class="field"><label>Xəta var idi?</label>
+          <div class="xeta-row">
+            <button type="button" class="xeta-btn" id="eXetaYes" onclick="setEditXeta(true)">⚠️ Bəli</button>
+            <button type="button" class="xeta-btn no" id="eXetaNo" onclick="setEditXeta(false)">✓ Xeyr</button>
+          </div>
+        </div>
+        <div class="field" id="eXetaNovField" style="display:none"><label>⚠️ Xəta növü</label>
+          <select id="eXetaNov">
+            <option value="">— Seç —</option>
+            <option value="Panel">🔲 Panel</option>
+            <option value="Detektor">🔴 Detektor</option>
+            <option value="Kabel">🔌 Kabel</option>
+            <option value="Batareya">🔋 Batareya</option>
+            <option value="Sirena">🔊 Sirena</option>
+            <option value="Modul">📡 Modul</option>
+            <option value="Digər">⚙️ Digər</option>
+          </select>
+        </div>
+        <div class="field full"><label>Görülən iş</label><textarea id="eWork" style="min-height:100px"></textarea></div>
+        <div class="field full"><label>📊 Avadanlıq məlumatı</label><textarea id="eAvadanliq" style="min-height:70px"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeEdit()">Ləğv et</button>
+      <button class="btn-save" onclick="saveEdit()">Saxla</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- LIST TAB -->
+  <div class="tab-content active" id="tab-list">
+    <div class="stats">
+      <div class="stat"><div class="stat-num" id="sTotal">0</div><div class="stat-lbl">Ümumi</div></div>
+      <div class="stat"><div class="stat-num" id="sToday">0</div><div class="stat-lbl">Bu gün</div></div>
+      <div class="stat"><div class="stat-num" id="sMonth">0</div><div class="stat-lbl">Bu ay</div></div>
+      <div class="stat"><div class="stat-num red" id="sError">0</div><div class="stat-lbl">Xətalı</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">🧯 Yeni Servis Qeydi</div>
+      <div class="panel-body">
+        <div class="form-grid">
+          <div class="field"><label>Mağaza adı</label><input type="text" id="store" placeholder="məs. BRAVO 5037"></div>
+          <div class="field"><label>Tarix / Saat</label><input type="datetime-local" id="dt"></div>
+          <div class="field"><label>Texnik (hazırlayan)</label>
+            <select id="tech">
+              <option value="">— Seç —</option>
+              <option value="Nəbi">Nəbi</option>
+              <option value="Şahin">Şahin</option>
+            </select>
+          </div>
+          <div class="field"><label>Xəta var idi?</label>
+            <div class="xeta-row">
+              <button type="button" class="xeta-btn" id="xetaYes" onclick="setXeta(true)">⚠️ Bəli</button>
+              <button type="button" class="xeta-btn no" id="xetaNo" onclick="setXeta(false)">✓ Xeyr</button>
+            </div>
+          </div>
+          <div class="field" id="xetaNovField" style="display:none"><label>⚠️ Xəta növü</label>
+            <select id="xetaNov">
+              <option value="">— Seç —</option>
+              <option value="Panel">🔲 Panel</option>
+              <option value="Detektor">🔴 Detektor</option>
+              <option value="Kabel">🔌 Kabel</option>
+              <option value="Batareya">🔋 Batareya</option>
+              <option value="Sirena">🔊 Sirena</option>
+              <option value="Modul">📡 Modul</option>
+              <option value="Digər">⚙️ Digər</option>
+            </select>
+          </div>
+          <div class="field full"><label>Görülən iş</label><textarea id="work" placeholder="Yanğın paneli yoxlandı, siqnalizasiya test edildi..."></textarea></div>
+          <div class="field full">
+            <label>📊 Avadanlıq məlumatı (istəyə bağlı)</label>
+            <textarea id="avadanliq" placeholder="Panel: Ziton ZP2-F2&#10;Detektor: 12 ədəd&#10;Sirena: 2 ədəd&#10;Modul: ENC28J60" style="min-height:80px"></textarea>
+          </div>
+          <div class="field full">
+            <label>Şəkillər (istəyə bağlı)</label>
+            <div class="photo-drop" onclick="document.getElementById('photoInput').click()">
+              <input type="file" id="photoInput" accept="image/*" multiple onchange="previewPhotos(event)">
+              <div class="photo-drop-icon">📷</div>
+              <p>Şəkil seçmək üçün bura bas — bir neçə şəkil seçə bilərsən</p>
+            </div>
+            <div class="photo-previews" id="photoPreview"></div>
+          </div>
+        </div>
+        <button class="btn-submit" id="btnAdd" onclick="addEntry()">Əlavə Et</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="fi has-icon">
+        <span class="fi-icon">🔍</span>
+        <input type="text" id="fSearch" placeholder="Mağaza axtar..." oninput="applyFilters()">
+      </div>
+      <div class="fi">
+        <select id="fXeta" onchange="applyFilters()">
+          <option value="">Bütün statuslar</option>
+          <option value="error">Xətalı</option>
+          <option value="ok">Xətasız</option>
+        </select>
+      </div>
+      <div class="fi">
+        <select id="fTech" onchange="applyFilters()">
+          <option value="">Bütün texniklər</option>
+          <option value="Nəbi">Nəbi</option>
+          <option value="Şahin">Şahin</option>
+        </select>
+      </div>
+      <div class="fi">
+        <select id="fXetaNov" onchange="applyFilters()">
+          <option value="">Bütün xəta növləri</option>
+          <option value="Panel">Panel</option>
+          <option value="Detektor">Detektor</option>
+          <option value="Kabel">Kabel</option>
+          <option value="Batareya">Batareya</option>
+          <option value="Sirena">Sirena</option>
+          <option value="Modul">Modul</option>
+        </select>
+      </div>
+      <div class="fi">
+        <input type="date" id="fDateFrom" onchange="applyFilters()" placeholder="Başlanğıc">
+      </div>
+      <div class="fi">
+        <input type="date" id="fDateTo" onchange="applyFilters()" placeholder="Son tarix">
+      </div>
+      <button class="btn-clear" onclick="clearFilters()">Sıfırla</button>
+    </div>
+
+    <div class="section-top">
+      <div class="section-label">Bütün Qeydlər</div>
+      <div class="result-count" id="resultCount"></div>
+    </div>
+    <div id="list"><div class="loading">Yüklənir...</div></div>
+  </div>
+
+
+  <!-- HISTORY TAB -->
+  <div class="tab-content" id="tab-history">
+    <div class="filters" style="margin-top:0">
+      <div class="fi has-icon" style="flex:2;min-width:200px">
+        <span class="fi-icon">🔍</span>
+        <input type="text" id="hSearch" placeholder="Mağaza adı yazın..." oninput="renderHistory()">
+      </div>
+    </div>
+    <div id="historyContent"><div class="empty"><div class="empty-icon">🔍</div><p>Mağaza adı yazın</p></div></div>
+  </div>
+
+  <!-- REPORT TAB -->
+  <div class="tab-content" id="tab-report">
+    <div class="month-select-row">
+      <select id="rMonth">
+        <option value="0">Yanvar</option><option value="1">Fevral</option>
+        <option value="2">Mart</option><option value="3">Aprel</option>
+        <option value="4">May</option><option value="5">İyun</option>
+        <option value="6">İyul</option><option value="7">Avqust</option>
+        <option value="8">Sentyabr</option><option value="9">Oktyabr</option>
+        <option value="10">Noyabr</option><option value="11">Dekabr</option>
+      </select>
+      <input type="number" id="rYear" value="2026" min="2024" max="2030">
+    </div>
+    <div class="report-panel" id="reportPanel">
+      <div class="report-title">📊 Aylıq Hesabat</div>
+      <div id="reportContent"><div class="loading">Yüklənir...</div></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+    <button class="btn-export" style="flex:1" onclick="exportReport()">📄 Text (.txt)</button>
+    <button class="btn-export" style="flex:1;background:var(--g)" onclick="exportExcel()">📊 Excel (.csv)</button>
+    </div>
+  </div>
+
+
+  <!-- STATS TAB -->
+  <div class="tab-content" id="tab-stats">
+    <div class="stats-grid">
+      <div class="chart-card full">
+        <div class="chart-title">📅 Aylıq Servis Sayı (Son 6 Ay)</div>
+        <div class="chart-wrap tall"><canvas id="chartMonthly"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">⚠️ Xətalı / Xətasız</div>
+        <div class="chart-wrap"><canvas id="chartXeta"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">👤 Texnik üzrə</div>
+        <div class="chart-wrap"><canvas id="chartTech"></canvas></div>
+      </div>
+      <div class="chart-card full">
+        <div class="chart-title">⚠️ Xəta Növləri üzrə Bölgü</div>
+        <div class="chart-wrap"><canvas id="chartXetaNov"></canvas></div>
+      </div>
+      <div class="chart-card full">
+        <div class="chart-title">🏪 Ən Çox Servis Edilən Mağazalar (Top 10)</div>
+        <div class="chart-wrap tall"><canvas id="chartStores"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- PLAN TAB -->
+  <div class="tab-content" id="tab-plan">
+    <div class="plan-header">
+      <div class="plan-date" id="planDateLabel"></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="plan-nav">
+          <button class="btn-nav" onclick="changeDay(-1)">‹ Əvvəlki</button>
+          <button class="btn-nav" onclick="changeDay(0)">Bu gün</button>
+          <button class="btn-nav" onclick="changeDay(1)">Sonrakı ›</button>
+        </div>
+        <button class="btn-add-task" onclick="openAddTask()">+ Tapşırıq</button>
+      </div>
+    </div>
+    <div id="planContent"><div class="loading">Yüklənir...</div></div>
+  </div>
+
+  <!-- QR TAB -->
+  <div class="tab-content" id="tab-qr">
+    <input type="text" class="qr-search" id="qrSearch" placeholder="🔍 Mağaza axtar..." oninput="renderQR()">
+    <div class="qr-grid" id="qrGrid"></div>
+  </div>
+
+  <!-- ADD TASK MODAL -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🗓 Yeni Tapşırıq</h3>
+        <button class="modal-close" onclick="closeAddTask()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="task-form">
+          <div class="field"><label>Tapşırıq</label><input type="text" id="tTitle" placeholder="məs. Bravo 5037 servis et"></div>
+          <div class="field"><label>Kim üçün</label>
+            <select id="tWho">
+              <option value="Nəbi">Nəbi</option>
+              <option value="Şahin">Şahin</option>
+              <option value="Hər ikisi">Hər ikisi</option>
+            </select>
+          </div>
+          <div class="field"><label>Saat (istəyə bağlı)</label><input type="time" id="tTime"></div>
+          <div class="field"><label>Qeyd (istəyə bağlı)</label><textarea id="tNote" style="min-height:60px" placeholder="Əlavə məlumat..."></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeAddTask()">Ləğv et</button>
+        <button class="btn-save" onclick="saveTask()">Əlavə Et</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    Proqram yaradıcısı: <strong>Nəbi Mühəndis</strong> &nbsp;·&nbsp; Fire Group &nbsp;·&nbsp; 070 200 12 24
+  </footer>
+</main>
+
+<script>
+const SB='https://evsizacjllwbdschqpbq.supabase.co';
+const KEY='sb_publishable_jbxNvo38mdwDcolK2RApUA_vvIbP4yG';
+const H={'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY};
+const MUDIR_PASS='FireGroup';
+
+// ── AUTH ──
+const params=new URLSearchParams(location.search);
+const isMudir=params.get('mudir')==='1';
+
+if(isMudir){
+  // Show login screen
+  document.getElementById('loginScreen').classList.add('show');
+}
+
+function doLogin(){
+  const p=document.getElementById('loginPass').value;
+  if(p===MUDIR_PASS){
+    document.getElementById('loginScreen').classList.remove('show');
+    document.body.classList.add('view-mode');
+    document.getElementById('modeBadge').textContent='Müdür';
+    document.getElementById('btnLogout').style.display='block';
+    document.getElementById('tabBar').style.display='flex';
+    // set report month
+    const now=new Date();
+    document.getElementById('rMonth').value=now.getMonth();
+    document.getElementById('rYear').value=now.getFullYear();
+    load();
+    renderReport();
+  } else {
+    document.getElementById('loginErr').style.display='block';
+    setTimeout(()=>document.getElementById('loginErr').style.display='none',2000);
+  }
+}
+
+function doLogout(){
+  document.body.classList.remove('view-mode');
+  document.getElementById('modeBadge').textContent='İşçi';
+  document.getElementById('btnLogout').style.display='none';
+  document.getElementById('tabBar').style.display='none';
+  switchTab('list');
+}
+
+// ── TABS ──
+function switchTab(name){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.target.classList.add('active');
+  if(name==='report') renderReport();
+  if(name==='stats') renderStats();
+  if(name==='plan'){loadTasks();}
+  if(name==='qr') renderQR();
+}
+
+// ── FORM ──
+let files=[],xetaVar=false,allData=[];
+
+function setXeta(v){
+  document.getElementById('xetaNovField').style.display=v?'flex':'none';
+  if(!v)document.getElementById('xetaNov').value='';
+  xetaVar=v;
+  document.getElementById('xetaYes').className='xeta-btn'+(v?' yes':'');
+  document.getElementById('xetaNo').className='xeta-btn'+(!v?' no':'');
+}
+
+function setDt(){
+  const n=new Date(),p=x=>String(x).padStart(2,'0');
+  document.getElementById('dt').value=`${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}T${p(n.getHours())}:${p(n.getMinutes())}`;
+}
+if(!isMudir) setDt();
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.display='block';
+  setTimeout(()=>t.style.display='none',2500);
+}
+
+function previewPhotos(e){
+  files=Array.from(e.target.files);
+  const wrap=document.getElementById('photoPreview');
+  wrap.innerHTML='';
+  files.forEach((f,i)=>{
+    const r=new FileReader();
+    r.onload=ev=>{
+      const d=document.createElement('div');
+      d.className='photo-thumb';
+      d.innerHTML=`<img src="${ev.target.result}"><button onclick="removePhoto(${i})">✕</button>`;
+      wrap.appendChild(d);
+    };
+    r.readAsDataURL(f);
+  });
+}
+
+function removePhoto(i){
+  files.splice(i,1);
+  const dt=new DataTransfer();
+  files.forEach(f=>dt.items.add(f));
+  document.getElementById('photoInput').files=dt.files;
+  previewPhotos({target:{files:dt.files}});
+}
+
+function toBase64(file){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    const url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const MAX=800;
+      let w=img.width,h=img.height;
+      if(w>MAX){h=Math.round(h*MAX/w);w=MAX;}
+      if(h>MAX){w=Math.round(w*MAX/h);h=MAX;}
+      const c=document.createElement('canvas');
+      c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg',0.72));
+    };
+    img.onerror=rej;
+    img.src=url;
+  });
+}
+
+async function addEntry(){
+  const store=document.getElementById('store').value.trim().toUpperCase();
+  const dt=document.getElementById('dt').value;
+  const work=document.getElementById('work').value.trim();
+  const tech=document.getElementById('tech').value;
+  if(!store||!dt||!work||!tech){alert('Bütün sahələri doldurun.');return;}
+  const btn=document.getElementById('btnAdd');
+  btn.disabled=true;btn.textContent='Saxlanılır...';
+  try{
+    let shekil_data=null;
+    if(files.length>0){
+      btn.textContent='Şəkillər hazırlanır...';
+      const arr=await Promise.all(files.map(toBase64));
+      shekil_data=JSON.stringify(arr);
+    }
+    const xetaNov=document.getElementById('xetaNov').value;
+    const avad=document.getElementById('avadanliq').value.trim();
+    const body={magaza:store,tarix:dt,is_gordum:`[${tech}]|${xetaVar?'1':'0'}|${work}`,shekiller:'[]'};
+    if(xetaNov)body.xeta_nov=xetaNov;
+    if(avad)body.avadanliq=avad;
+    if(shekil_data)body.shekil_data=shekil_data;
+    await fetch(`${SB}/rest/v1/servisler`,{method:'POST',headers:{...H,'Prefer':'return=minimal'},body:JSON.stringify(body)});
+    document.getElementById('store').value='';
+    document.getElementById('work').value='';
+    document.getElementById('photoPreview').innerHTML='';
+    document.getElementById('photoInput').value='';
+    files=[];setDt();setXeta(false);
+    document.getElementById('xetaNov').value='';
+    document.getElementById('avadanliq').value='';
+    toast('✅ Servis əlavə edildi');
+    load(true);
+  }catch(e){alert('Xəta baş verdi.');}
+  btn.disabled=false;btn.textContent='Əlavə Et';
+}
+
+// ── DATA ──
+async function load(force=false){
+  try{
+    const r=await fetch(`${SB}/rest/v1/servisler?select=*&order=created_at.desc`,{headers:H});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    if(Array.isArray(d)){
+      allData=d;
+      applyFilters();
+    }
+  }catch(err){
+    console.error('Load error:',err);
+    if(allData.length===0)
+      document.getElementById('list').innerHTML='<div class="empty"><div class="empty-icon">⚠️</div><p>Bağlantı xətası. Səhifəni yeniləyin.</p></div>';
+  }
+}
+
+function parse(e){
+  let work=e.is_gordum||'',tech='',hasError=false;
+  const m=work.match(/^\[(.+?)\]\|([01])\|/);
+  if(m){tech=m[1];hasError=m[2]==='1';work=work.replace(m[0],'');}
+  else{
+    const tm=work.match(/^\[(.+?)\]\s*/);
+    if(tm){tech=tm[1];work=work.replace(tm[0],'');}
+    if(work.includes('XƏTA VAR')){hasError=true;work=work.replace('XƏTA VAR — ','').replace('XƏTA VAR','');}
+    else{work=work.replace('Xəta yoxdur — ','').replace('Xəta yoxdur','');}
+  }
+  return{tech,hasError,work:work.trim()};
+}
+
+function applyFilters(){
+  const q=(document.getElementById('fSearch')?.value||'').toLowerCase();
+  const xf=document.getElementById('fXeta')?.value||'';
+  const tf=document.getElementById('fTech')?.value||'';
+  const xnf=document.getElementById('fXetaNov')?.value||'';
+  const df=document.getElementById('fDateFrom')?.value||'';
+  const dt2=document.getElementById('fDateTo')?.value||'';
+
+  let fd=[...allData];
+  if(q) fd=fd.filter(e=>(e.magaza||'').toLowerCase().includes(q));
+  if(xf==='error') fd=fd.filter(e=>parse(e).hasError);
+  if(xf==='ok') fd=fd.filter(e=>!parse(e).hasError);
+  if(tf) fd=fd.filter(e=>parse(e).tech===tf);
+  if(xnf) fd=fd.filter(e=>(e.xeta_nov||'')===xnf);
+  if(df) fd=fd.filter(e=>e.tarix&&e.tarix.substring(0,10)>=df);
+  if(dt2) fd=fd.filter(e=>e.tarix&&e.tarix.substring(0,10)<=dt2);
+
+  const now=new Date(),td=now.toDateString(),m=now.getMonth()+'-'+now.getFullYear();
+  document.getElementById('sTotal').textContent=allData.length;
+  document.getElementById('sToday').textContent=allData.filter(e=>new Date(e.created_at).toDateString()===td).length;
+  document.getElementById('sMonth').textContent=allData.filter(e=>{const d=new Date(e.created_at);return d.getMonth()+'-'+d.getFullYear()===m;}).length;
+  document.getElementById('sError').textContent=allData.filter(e=>parse(e).hasError).length;
+  document.getElementById('resultCount').textContent=fd.length+' nəticə';
+
+  const list=document.getElementById('list');
+  if(!fd.length){list.innerHTML='<div class="empty"><div class="empty-icon">🧯</div><p>Nəticə tapılmadı</p></div>';return;}
+  list.innerHTML=fd.map(e=>{
+    const{tech,hasError,work}=parse(e);
+    let photos=[];
+    try{if(e.shekil_data)photos=JSON.parse(e.shekil_data);}catch{}
+    const ph=photos.length?`<div class="entry-photos">${photos.map(u=>`<img src="${u}" loading="lazy" onclick="openLb('${u}')" style="cursor:pointer">`).join('')}</div>`:'';
+    return`<div class="entry-card ${hasError?'has-error':''}">
+      <div class="entry-top">
+        <div class="entry-left">
+          <div class="entry-icon">🏪</div>
+          <div>
+            <div class="entry-store">${e.magaza}</div>
+            <div class="entry-meta">
+              <span class="entry-date">📅 ${fmt(e.tarix)}</span>
+              ${tech?`<span class="entry-tech">👤 ${tech}</span>`:''}
+              ${e.xeta_nov?`<span class="entry-tech" style="background:#fdf0ef;color:#c0392b;border:1px solid #f4c9c6">⚠️ ${e.xeta_nov}</span>`:''}
+            </div>
+          </div>
+        </div>
+        <div class="entry-actions">
+          <button class="btn-like ${e.bayenildi?'liked':''}" onclick="toggleLike(${e.id},${!e.bayenildi})">${e.bayenildi?'✅ Bəyənildi':'👍 Bəyən'}</button>
+          <button class="btn-edit" onclick="openEdit(${e.id})">✏️</button>
+          <button class="btn-del" onclick="del(${e.id})">✕</button>
+        </div>
+      </div>
+      <div class="entry-body">
+        <div class="entry-work">${work}</div>
+        ${e.avadanliq?`<div style="margin-top:10px;padding:10px;background:#f0f5f2;border-radius:6px;font-size:.78rem;color:#2d4035;line-height:1.7;white-space:pre-wrap">📊 <strong>Avadanlıq:</strong>\n${e.avadanliq}</div>`:''}
+        ${ph}
+      </div>
+      <div class="entry-footer">
+        <span class="status-pill ${hasError?'status-error':'status-ok'}">${hasError?'⚠️ Xəta var':'✓ Xəta yox'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function clearFilters(){
+  ['fSearch','fDateFrom','fDateTo'].forEach(id=>document.getElementById(id).value='');
+  ['fXeta','fTech','fXetaNov'].forEach(id=>document.getElementById(id).value='');
+  applyFilters();
+}
+
+async function del(id){
+  if(!confirm('Silinsin?'))return;
+  await fetch(`${SB}/rest/v1/servisler?id=eq.${id}`,{method:'DELETE',headers:H});
+  toast('🗑 Silindi');load(true);
+}
+
+async function toggleLike(id,val){
+  await fetch(`${SB}/rest/v1/servisler?id=eq.${id}`,{method:'PATCH',headers:H,body:JSON.stringify({bayenildi:val})});
+  toast(val?'✅ Bəyənildi':'Geri alındı');load(true);
+}
+
+// ── EDIT ──
+let editId=null,editXeta=false;
+function openEdit(id){
+  const e=allData.find(x=>x.id===id);
+  if(!e)return;
+  const{tech,hasError,work}=parse(e);
+  editId=id;
+  document.getElementById('eStore').value=e.magaza||'';
+  document.getElementById('eDt').value=e.tarix||'';
+  document.getElementById('eWork').value=work||'';
+  document.getElementById('eAvadanliq').value=e.avadanliq||'';
+  document.getElementById('eXetaNov').value=e.xeta_nov||'';
+  document.getElementById('eXetaNovField').style.display=hasError?'flex':'none';
+
+  document.getElementById('eTech').value=tech||'';
+  setEditXeta(hasError);
+  document.getElementById('editModal').classList.add('open');
+}
+function closeEdit(){document.getElementById('editModal').classList.remove('open');editId=null;}
+function setEditXeta(v){
+  document.getElementById('eXetaNovField').style.display=v?'flex':'none';
+  if(!v)document.getElementById('eXetaNov').value='';
+  editXeta=v;
+  document.getElementById('eXetaYes').className='xeta-btn'+(v?' yes':'');
+  document.getElementById('eXetaNo').className='xeta-btn'+(!v?' no':'');
+}
+async function saveEdit(){
+  const store=document.getElementById('eStore').value.trim().toUpperCase();
+  const dt=document.getElementById('eDt').value;
+  const work=document.getElementById('eWork').value.trim();
+  const tech=document.getElementById('eTech').value;
+  if(!store||!dt||!work){alert('Bütün sahələri doldurun.');return;}
+  const xn=document.getElementById('eXetaNov').value;
+  const av=document.getElementById('eAvadanliq').value.trim();
+  const upd={magaza:store,tarix:dt,is_gordum:`[${tech}]|${editXeta?'1':'0'}|${work}`};
+  if(xn!==undefined)upd.xeta_nov=xn||null;
+  if(av!==undefined)upd.avadanliq=av||null;
+  await fetch(`${SB}/rest/v1/servisler?id=eq.${editId}`,{method:'PATCH',headers:H,body:JSON.stringify(upd)});
+  toast('✅ Yeniləndi');closeEdit();load(true);
+}
+
+// ── REPORT ──
+function renderReport(){
+  const month=parseInt(document.getElementById('rMonth').value);
+  const year=parseInt(document.getElementById('rYear').value);
+  const months=['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+  const fd=allData.filter(e=>{
+    if(!e.tarix)return false;
+    const d=new Date(e.tarix);
+    return d.getMonth()===month&&d.getFullYear()===year;
+  });
+  const errors=fd.filter(e=>parse(e).hasError);
+  const nebi=fd.filter(e=>parse(e).tech==='Nəbi');
+  const sahin=fd.filter(e=>parse(e).tech==='Şahin');
+  const liked=fd.filter(e=>e.bayenildi);
+  const stores=[...new Set(fd.map(e=>e.magaza))];
+
+  document.getElementById('reportContent').innerHTML=`
+    <div class="report-row"><span class="report-key">Ay</span><span class="report-val">${months[month]} ${year}</span></div>
+    <div class="report-row"><span class="report-key">Ümumi servis</span><span class="report-val green">${fd.length}</span></div>
+    <div class="report-row"><span class="report-key">Xətalı servis</span><span class="report-val red">${errors.length}</span></div>
+    <div class="report-row"><span class="report-key">Nəbi tərəfindən</span><span class="report-val">${nebi.length}</span></div>
+    <div class="report-row"><span class="report-key">Şahin tərəfindən</span><span class="report-val">${sahin.length}</span></div>
+    <div class="report-row"><span class="report-key">Müdür tərəfindən bəyənildi</span><span class="report-val green">${liked.length}</span></div>
+    <div class="report-row"><span class="report-key">Servis edilən mağaza sayı</span><span class="report-val">${stores.length}</span></div>
+  `;
+}
+
+function exportReport(){
+  const month=parseInt(document.getElementById('rMonth').value);
+  const year=parseInt(document.getElementById('rYear').value);
+  const months=['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+  const fd=allData.filter(e=>{
+    if(!e.tarix)return false;
+    const d=new Date(e.tarix);
+    return d.getMonth()===month&&d.getFullYear()===year;
+  });
+  let txt=`BRAVO YANĞIN SERVİS JURNALI\n`;
+  txt+=`Hesabat: ${months[month]} ${year}\n`;
+  txt+=`================================\n\n`;
+  fd.forEach((e,i)=>{
+    const{tech,hasError,work}=parse(e);
+    txt+=`${i+1}. ${e.magaza}\n`;
+    txt+=`   Tarix: ${fmt(e.tarix)}\n`;
+    txt+=`   Texnik: ${tech||'-'}\n`;
+    txt+=`   Xəta: ${hasError?'VAR':'YOX'}\n`;
+    txt+=`   İş: ${work}\n\n`;
+  });
+  txt+=`================================\n`;
+  txt+=`Hazırladı: Nəbi Mühəndis · Fire Group · 070 200 12 24`;
+  const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`Bravo-Servis-${months[month]}-${year}.txt`;
+  a.click();
+}
+
+
+// ── HISTORY ──
+function renderHistory(){
+  const q=(document.getElementById('hSearch')?.value||'').trim().toLowerCase();
+  const div=document.getElementById('historyContent');
+  if(!q){div.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><p>Mağaza adı yazın</p></div>';return;}
+  const fd=allData.filter(e=>(e.magaza||'').toLowerCase().includes(q));
+  if(!fd.length){div.innerHTML='<div class="empty"><div class="empty-icon">🏪</div><p>Nəticə tapılmadı</p></div>';return;}
+  const store=fd[0].magaza;
+  const errors=fd.filter(e=>parse(e).hasError);
+  div.innerHTML=`
+    <div class="report-panel">
+      <div class="report-title">🏪 ${store} — Servis Tarixçəsi</div>
+      <div class="report-row"><span class="report-key">Ümumi servis</span><span class="report-val green">${fd.length}</span></div>
+      <div class="report-row"><span class="report-key">Xətalı servis</span><span class="report-val red">${errors.length}</span></div>
+      ${fd[0].next_service?`<div class="report-row"><span class="report-key">Növbəti servis</span><span class="report-val" style="color:#e65100">📅 ${fd[0].next_service}</span></div>`:''}
+    </div>
+    ${fd.map((e,i)=>{
+      const{tech,hasError,work}=parse(e);
+      return`<div class="entry-card ${hasError?'has-error':''}">
+        <div class="entry-top">
+          <div class="entry-left">
+            <div class="entry-icon">${i+1}</div>
+            <div>
+              <div class="entry-store">${e.magaza}</div>
+              <div class="entry-meta">
+                <span class="entry-date">📅 ${fmt(e.tarix)}</span>
+                ${tech?`<span class="entry-tech">👤 ${tech}</span>`:''}
+              ${e.xeta_nov?`<span class="entry-tech" style="background:#fdf0ef;color:#c0392b;border:1px solid #f4c9c6">⚠️ ${e.xeta_nov}</span>`:''}
+              </div>
+            </div>
+          </div>
+          <span class="status-pill ${hasError?'status-error':'status-ok'}">${hasError?'⚠️ Xəta var':'✓ Xəta yox'}</span>
+        </div>
+        <div class="entry-body"><div class="entry-work">${work}</div></div>
+      </div>`;
+    }).join('')}
+  `;
+}
+
+// ── EXCEL EXPORT ──
+function exportExcel(){
+  const month=parseInt(document.getElementById('rMonth').value);
+  const year=parseInt(document.getElementById('rYear').value);
+  const months=['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+  const fd=allData.filter(e=>{
+    if(!e.tarix)return false;
+    const d=new Date(e.tarix);
+    return d.getMonth()===month&&d.getFullYear()===year;
+  });
+  // Build CSV (Excel opens CSV perfectly)
+  let csv='\uFEFF'; // BOM for UTF-8
+  csv+='№,Mağaza,Tarix,Texnik,Xəta,Görülən iş,Növbəti servis\n';
+  fd.forEach((e,i)=>{
+    const{tech,hasError,work}=parse(e);
+    const row=[
+      i+1,
+      e.magaza||'',
+      fmt(e.tarix),
+      tech||'-',
+      hasError?'VAR':'YOX',
+      '"'+(work||'').replace(/"/g,'""')+'"',
+      e.next_service||'-'
+    ];
+    csv+=row.join(',')+='\n';
+  });
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`Bravo-Servis-${months[month]}-${year}.csv`;
+  a.click();
+  toast('✅ Excel faylı yükləndi');
+}
+
+
+// ── CHARTS ──
+let chartMonthly=null,chartXeta=null,chartTech=null,chartStores=null;
+
+function renderStats(){
+  const now=new Date();
+  const months=['Yan','Fev','Mar','Apr','May','İyn','İyl','Avq','Sen','Okt','Noy','Dek'];
+  
+  // Last 6 months
+  const labels=[],counts=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    labels.push(months[d.getMonth()]+' '+d.getFullYear());
+    counts.push(allData.filter(e=>{
+      if(!e.tarix)return false;
+      const ed=new Date(e.tarix);
+      return ed.getMonth()===d.getMonth()&&ed.getFullYear()===d.getFullYear();
+    }).length);
+  }
+
+  // Monthly chart
+  if(chartMonthly)chartMonthly.destroy();
+  chartMonthly=new Chart(document.getElementById('chartMonthly'),{
+    type:'bar',
+    data:{labels,datasets:[{label:'Servis sayı',data:counts,backgroundColor:'rgba(24,112,53,.7)',borderColor:'#187035',borderWidth:1,borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}
+  });
+
+  // Error pie
+  const errs=allData.filter(e=>parse(e).hasError).length;
+  const ok=allData.length-errs;
+  if(chartXeta)chartXeta.destroy();
+  chartXeta=new Chart(document.getElementById('chartXeta'),{
+    type:'doughnut',
+    data:{labels:['Xətalı','Xətasız'],datasets:[{data:[errs,ok],backgroundColor:['rgba(192,57,43,.8)','rgba(24,112,53,.7)'],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}
+  });
+
+  // Tech bar
+  const techs={};
+  allData.forEach(e=>{const t=parse(e).tech||'Digər';techs[t]=(techs[t]||0)+1;});
+  if(chartTech)chartTech.destroy();
+  chartTech=new Chart(document.getElementById('chartTech'),{
+    type:'bar',
+    data:{labels:Object.keys(techs),datasets:[{data:Object.values(techs),backgroundColor:'rgba(24,112,53,.7)',borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}
+  });
+
+  // Xeta nov chart
+  let chartXetaNov2=null;
+  const xetaData={};
+  allData.filter(e=>e.xeta_nov).forEach(e=>{xetaData[e.xeta_nov]=(xetaData[e.xeta_nov]||0)+1;});
+  const xColors=['rgba(192,57,43,.8)','rgba(230,126,34,.8)','rgba(241,196,15,.8)','rgba(39,174,96,.8)','rgba(41,128,185,.8)','rgba(142,68,173,.8)','rgba(127,140,141,.8)'];
+  if(window.chartXetaNovInst)window.chartXetaNovInst.destroy();
+  window.chartXetaNovInst=new Chart(document.getElementById('chartXetaNov'),{
+    type:'pie',
+    data:{labels:Object.keys(xetaData),datasets:[{data:Object.values(xetaData),backgroundColor:xColors.slice(0,Object.keys(xetaData).length),borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11}}}}}
+  });
+
+  // Top stores
+  const stores={};
+  allData.forEach(e=>{const m=e.magaza||'?';stores[m]=(stores[m]||0)+1;});
+  const sorted=Object.entries(stores).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  if(chartStores)chartStores.destroy();
+  chartStores=new Chart(document.getElementById('chartStores'),{
+    type:'bar',
+    data:{labels:sorted.map(x=>x[0]),datasets:[{data:sorted.map(x=>x[1]),backgroundColor:'rgba(24,112,53,.65)',borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{stepSize:1}}}}
+  });
+}
+
+
+// ── PLAN ──
+let planDate=new Date(),planTasks=[];
+
+function planKey(d){
+  return 'plan_'+d.getFullYear()+'_'+(d.getMonth()+1)+'_'+d.getDate();
+}
+
+function loadTasks(){
+  try{planTasks=JSON.parse(localStorage.getItem(planKey(planDate))||'[]');}catch{planTasks=[];}
+  renderPlan();
+}
+
+function saveTasks(){
+  localStorage.setItem(planKey(planDate),JSON.stringify(planTasks));
+  renderPlan();
+}
+
+function changeDay(dir){
+  if(dir===0){planDate=new Date();}
+  else{planDate=new Date(planDate.getTime()+dir*86400000);}
+  loadTasks();
+}
+
+function renderPlan(){
+  const days=['Bazar','Bazar ertəsi','Çərşənbə axşamı','Çərşənbə','Cümə axşamı','Cümə','Şənbə'];
+  const months=['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+  document.getElementById('planDateLabel').textContent=
+    `${planDate.getDate()} ${months[planDate.getMonth()]} ${planDate.getFullYear()} — ${days[planDate.getDay()]}`;
+
+  const nebi=planTasks.filter(t=>t.who==='Nəbi'||t.who==='Hər ikisi');
+  const sahin=planTasks.filter(t=>t.who==='Şahin'||t.who==='Hər ikisi');
+
+  function taskHtml(t){
+    return`<div class="task-card ${t.done?'done':''}">
+      <div class="task-check ${t.done?'checked':''}" onclick="toggleTask('${t.id}')">
+        ${t.done?'✓':''}
+      </div>
+      <div class="task-body">
+        <div class="task-title">${t.title}</div>
+        <div class="task-meta">
+          <span class="task-who">👤 ${t.who}</span>
+          ${t.time?`<span class="task-time">🕐 ${t.time}</span>`:''}
+          ${t.note?`<span class="task-time">📝 ${t.note}</span>`:''}
+        </div>
+      </div>
+      <button class="task-del" onclick="deleteTask('${t.id}')">✕</button>
+    </div>`;
+  }
+
+  const done=planTasks.filter(t=>t.done).length;
+  const total=planTasks.length;
+
+  document.getElementById('planContent').innerHTML=
+    (!total?'<div class="empty"><div class="empty-icon">🗓</div><p>Bu gün üçün tapşırıq yoxdur</p></div>':'')+
+    (nebi.length?`<div class="task-section">👤 Nəbi (${nebi.filter(t=>t.done).length}/${nebi.length} tamamlandı)</div>${nebi.map(taskHtml).join('')}`:'') +
+    (sahin.length?`<div class="task-section">👤 Şahin (${sahin.filter(t=>t.done).length}/${sahin.length} tamamlandı)</div>${sahin.map(taskHtml).join('')}`:'') +
+    (total?`<div style="text-align:center;padding:12px;font-size:.78rem;color:var(--muted)">${done}/${total} tapşırıq tamamlandı</div>`:'');
+}
+
+function toggleTask(id){
+  planTasks=planTasks.map(t=>t.id===id?{...t,done:!t.done}:t);
+  saveTasks();
+}
+
+function deleteTask(id){
+  planTasks=planTasks.filter(t=>t.id!==id);
+  saveTasks();
+}
+
+function openAddTask(){document.getElementById('taskModal').classList.add('open');}
+function closeAddTask(){document.getElementById('taskModal').classList.remove('open');}
+
+function saveTask(){
+  const title=document.getElementById('tTitle').value.trim();
+  if(!title){alert('Tapşırıq yazın!');return;}
+  planTasks.push({
+    id:Date.now().toString(),
+    title,
+    who:document.getElementById('tWho').value,
+    time:document.getElementById('tTime').value,
+    note:document.getElementById('tNote').value.trim(),
+    done:false
+  });
+  saveTasks();
+  closeAddTask();
+  document.getElementById('tTitle').value='';
+  document.getElementById('tTime').value='';
+  document.getElementById('tNote').value='';
+  toast('✅ Tapşırıq əlavə edildi');
+}
+
+// ── QR ──
+let qrRendered=false;
+function renderQR(){
+  const q=(document.getElementById('qrSearch')?.value||'').toLowerCase();
+  const stores=[...new Set(allData.map(e=>e.magaza).filter(Boolean))].sort();
+  const filtered=q?stores.filter(s=>s.toLowerCase().includes(q)):stores;
+  const grid=document.getElementById('qrGrid');
+  if(!filtered.length){grid.innerHTML='<div class="empty"><div class="empty-icon">🏪</div><p>Mağaza tapılmadı</p></div>';return;}
+
+  grid.innerHTML=filtered.map(store=>`
+    <div class="qr-card">
+      <div class="qr-store">${store}</div>
+      <canvas class="qr-canvas" id="qr_${store.replace(/[^a-zA-Z0-9]/g,'_')}" width="160" height="160"></canvas>
+      <button class="btn-qr-dl" onclick="downloadQR('${store}')">⬇️ Yüklə</button>
+    </div>
+  `).join('');
+
+  filtered.forEach(store=>{
+    const url=window.location.origin+window.location.pathname+'?mudir=1&magaza='+encodeURIComponent(store);
+    const canvasId='qr_'+store.replace(/[^a-zA-Z0-9]/g,'_');
+    const canvas=document.getElementById(canvasId);
+    if(canvas&&typeof QRCode!=='undefined'){
+      QRCode.toCanvas(canvas,url,{width:160,margin:1,color:{dark:'#0d1a12',light:'#ffffff'}},()=>{});
+    }
+  });
+}
+
+function downloadQR(store){
+  const canvasId='qr_'+store.replace(/[^a-zA-Z0-9]/g,'_');
+  const canvas=document.getElementById(canvasId);
+  if(!canvas)return;
+  const a=document.createElement('a');
+  a.download=store+'-QR.png';
+  a.href=canvas.toDataURL();
+  a.click();
+}
+
+document.getElementById('rMonth').addEventListener('change',renderReport);
+document.getElementById('rYear').addEventListener('change',renderReport);
+
+// ── UTILS ──
+function openLb(u){document.getElementById('lbImg').src=u;document.getElementById('lightbox').classList.add('open');}
+function closeLb(){document.getElementById('lightbox').classList.remove('open');}
+function fmt(dt){
+  if(!dt)return'';
+  const d=new Date(dt);
+  const days=['Bazar','Bazar ertəsi','Çərşənbə axşamı','Çərşənbə','Cümə axşamı','Cümə','Şənbə'];
+  const months=['Yan','Fev','Mar','Apr','May','İyn','İyl','Avq','Sen','Okt','Noy','Dek'];
+  return`${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${days[d.getDay()]} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+if(!isMudir){load();loadTasks();}
+setInterval(()=>{if(!isMudir||document.body.classList.contains('view-mode'))load();},60000);
+</script>
+</body>
+</html>
